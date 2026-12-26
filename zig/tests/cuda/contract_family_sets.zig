@@ -93,6 +93,7 @@ pub const Sets = struct {
     nemochonk_exl3: *@import("contract_nemochonk_exl3.zig").Set,
     nemochonk_tp: *@import("contract_nemochonk_tp.zig").Set,
     nemochonk_dsa_topk: *@import("contract_nemochonk_dsa_topk.zig").Set,
+    nemochonk_head_screen: *@import("contract_nemochonk_head_screen.zig").Set,
     muse_glimmer: *@import("contract_muse_glimmer_attn.zig").Set,
 
     pub fn init(gpu: check.Gpu, s: cuda.Stream, controls: cuda.Module, a: std.mem.Allocator, list: *std.ArrayList(g.Kernel), affine4: *cuda.qlinear.Affine4Kernels, cap: u32) !Sets {
@@ -302,6 +303,8 @@ pub const Sets = struct {
         errdefer nemochonk_tp.deinit();
         const nemochonk_dsa_topk = try @import("contract_nemochonk_dsa_topk.zig").Set.init(gpu, s, controls, a, list);
         errdefer nemochonk_dsa_topk.deinit();
+        const nemochonk_head_screen = try @import("contract_nemochonk_head_screen.zig").Set.init(gpu, s, a, list);
+        errdefer nemochonk_head_screen.deinit();
         const muse_glimmer = try @import("contract_muse_glimmer_attn.zig").Set.init(gpu, s, controls, a, list);
         errdefer muse_glimmer.deinit();
         return .{
@@ -388,11 +391,13 @@ pub const Sets = struct {
             .nemochonk_exl3 = nemochonk_exl3,
             .nemochonk_tp = nemochonk_tp,
             .nemochonk_dsa_topk = nemochonk_dsa_topk,
+            .nemochonk_head_screen = nemochonk_head_screen,
             .muse_glimmer = muse_glimmer,
         };
     }
 
     pub fn deinit(sets: Sets) void {
+        sets.nemochonk_head_screen.deinit();
         sets.nemochonk_dsa_topk.deinit();
         sets.nemochonk_tp.deinit();
         sets.nemochonk_exl3.deinit();
